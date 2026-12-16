@@ -117,16 +117,19 @@ with st.sidebar:
         }[x],
     )
 
+    
     llm_api_key = ""
     llm_base_url = ""
     llm_model = ""
+
     if llm_choice == "gemini":
-        llm_api_key = st.text_input(
-            "Gemini API Key",
-            value=os.environ.get("GEMINI_API_KEY", ""),
-            type="password",
-        )
+        try:
+            gemini_secret = st.secrets.get("GEMINI_API_KEY", "")
+        except Exception:
+            gemini_secret = os.environ.get("GEMINI_API_KEY", "")
+        llm_api_key = gemini_secret or os.environ.get("GEMINI_API_KEY", "")
         llm_model = st.text_input("Gemini Model", value="gemini-2.0-flash")
+
     elif llm_choice == "openai":
         llm_api_key = st.text_input(
             "OpenAI-compatible API Key",
@@ -137,6 +140,7 @@ with st.sidebar:
             "API Base URL", value="https://api.openai.com/v1"
         )
         llm_model = st.text_input("Model", value="gpt-4o-mini")
+
     elif llm_choice == "ollama":
         llm_base_url = st.text_input(
             "Ollama URL", value="http://localhost:11434"
@@ -153,6 +157,7 @@ with st.sidebar:
             "openai": "OpenAI Embeddings",
         }[x],
     )
+
     embed_api_key = ""
     if embed_choice in {"gemini", "openai"}:
         embed_api_key = llm_api_key or st.text_input(
@@ -191,6 +196,7 @@ with st.sidebar:
     if st.button("Clear Chat History", use_container_width=True):
         st.session_state.chat_history = []
         st.rerun()
+
 
 # ---------------------------------------------------------------------------
 # Main Area: Chat History, Sources & MCP Trace
